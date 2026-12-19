@@ -11,6 +11,7 @@ RUN chown -R appuser .
 USER appuser
 
 ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
 
 EXPOSE 8080
 
