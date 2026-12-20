@@ -1,0 +1,23 @@
+FROM golang:1.16-alpine AS build-stage
+
+WORKDIR /usr/src/app
+
+RUN apk add --no-cache ca-certificates
+
+COPY code/example-backend .
+
+RUN CGO_ENABLED=0 GOOS=linux go build -o server
+
+FROM scratch
+
+COPY --from=build-stage /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build-stage --chown=1000:1000 /usr/src/app/server /server
+
+USER 1000:1000
+
+ENV PORT=8080
+ENV REQUEST_ORIGIN=http://localhost:5001
+
+EXPOSE 8080
+
+ENTRYPOINT ["/server"]
